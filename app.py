@@ -49,6 +49,8 @@ class App(ttk.Frame):
         self.bands = []
         self.reading = None
         self.text = ""         # what the reading tab shows
+        self.uv_data = None    # (wavelength, absorbance) the gap came from
+        self.uv_results = {}   # per transition, what band_gap returned
 
         self._build_controls()
         self._build_figure()
@@ -77,11 +79,11 @@ class App(ttk.Frame):
         tbox = ttk.Combobox(bar, textvariable=self.technique, width=10,
                             state="readonly", values=("infrared", "UV-Vis"))
         tbox.pack(side="left")
-        tbox.bind("<<ComboboxSelected>>", lambda _e: self.refresh())
+        tbox.bind("<<ComboboxSelected>>", lambda _e: self._technique_changed())
 
         ttk.Label(bar, text="Show as").pack(side="left", padx=(16, 4))
         self.axis = tk.StringVar(value="absorbance")
-        box = ttk.Combobox(bar, textvariable=self.axis, width=14,
+        self.axis_box = box = ttk.Combobox(bar, textvariable=self.axis, width=14,
                            state="readonly",
                            values=("absorbance", "transmittance"))
         box.pack(side="left")
@@ -100,11 +102,17 @@ class App(ttk.Frame):
         holder.columnconfigure(0, weight=1)
         holder.rowconfigure(0, weight=1)
 
-        # The layout is worked out again at every draw, so the axis labels
-        # are not cut off when the window is resized.
         self.figure = Figure(figsize=(9, 4.6), dpi=100)
         self.ax = self.figure.add_subplot(111)
         self.canvas = FigureCanvasTkAgg(self.figure, master=holder)
+        # The margins have to be worked out again every time the canvas
+        # changes size: they are held as a fraction of the figure, so a
+        # margin that fitted the label in a tall window is too few pixels
+        # in a short one, and the label drops off the bottom edge. This
+        # comment used to claim it happened at every draw; nothing did it,
+        # and at the default window size the x-axis label was cut off.
+        self._laying_out = False
+        self.canvas.mpl_connect("resize_event", self._relayout)
         # Ask for little and grow into what there is. Asking for the full
         # figure size squeezed the reading out of a small window.
         self.canvas.get_tk_widget().configure(width=400, height=220)
@@ -119,6 +127,28 @@ class App(ttk.Frame):
             # frame it packs into is this one, which is gridded in the
             # layout, so nothing clashes either way.
             NavigationToolbar2Tk(self.canvas, strip)
+
+    def _technique_changed(self):
+        """Offer the Tauc plot for UV-Vis only, and withdraw it afterwards."""
+        if self.technique.get() == "UV-Vis":
+            self.axis_box.configure(
+                values=("absorbance", "transmittance", "Tauc plot"))
+        else:
+            self.axis_box.configure(values=("absorbance", "transmittance"))
+            if self.axis.get() == "Tauc plot":
+                self.axis.set("absorbance")
+        self.refresh()
+
+    def _relayout(self, _event=None):
+        # fit_layout draws, and a draw can raise resize_event again, so the
+        # flag keeps that from going round for ever.
+        if self._laying_out:
+            return
+        self._laying_out = True
+        try:
+            plotting.fit_layout(self.figure)
+        finally:
+            self._laying_out = False
 
     def _build_table(self):
         tabs = ttk.Notebook(self)
@@ -218,8 +248,14 @@ class App(ttk.Frame):
         self.text = status + "\n\n" + text
 
         self.ax.clear()
-        plotting.plot_spectrum(shown, bands=bands, axis=self.axis.get(),
-                               ax=self.ax, title=raw.title, wavelength=uv)
+        if uv and self.axis.get() == "Tauc plot":
+            wl, ab = self.uv_data
+            plotting.plot_tauc(wl, ab, self.uv_results["direct allowed"],
+                               ax=self.ax, title=raw.title or None)
+        else:
+            plotting.plot_spectrum(shown, bands=bands, axis=self.axis.get(),
+                                   ax=self.ax, title=raw.title, wavelength=uv)
+        self._relayout()
         self.canvas.draw_idle()
 
         self.table.delete(*self.table.get_children())
@@ -264,8 +300,11 @@ class App(ttk.Frame):
     def _read_uvvis(self, raw):
         """Tauc analysis. No bands: the infrared table does not apply."""
         wavelength, absorbance = uvvis.from_spectrum(raw)
-        out = [uvvis.report(uvvis.band_gap(wavelength, absorbance,
-                                           transition=transition))
+        self.uv_data = (wavelength, absorbance)
+        self.uv_results = {t: uvvis.band_gap(wavelength, absorbance,
+                                             transition=t)
+                           for t in ("direct allowed", "indirect allowed")}
+        out = [uvvis.report(self.uv_results[transition])
                for transition in ("direct allowed", "indirect allowed")]
         out.append("Both transition types are shown because the choice "
                    "is yours to make: it depends on the material, not "

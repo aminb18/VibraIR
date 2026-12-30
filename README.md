@@ -14,6 +14,25 @@ Reads an infrared file, finds the bands, assigns functional groups with
 their alternatives, and writes the reading out in plain prose. Also does
 UV-Vis: a Tauc plot and a band gap that comes with its own uncertainty.
 
+![The reading](docs/screenshot-reading.png)
+
+Above: a measured spectrum of hydrotalcite, a layered double hydroxide.
+The program names it from the combination of bands, then says which band
+it would not stake the reading on and what else that band could be.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshot-bands.png" alt="The band table"></td>
+<td width="50%"><img src="docs/screenshot-tauc.png" alt="The Tauc plot"></td>
+</tr>
+<tr>
+<td>Every band with its position, relative height, width, strength and
+shape — the evidence the reading was built from.</td>
+<td>UV-Vis: the Tauc plot the gap was read off, with the stretch that was
+fitted marked and the extrapolation drawn to the energy axis.</td>
+</tr>
+</table>
+
 ## Running it
 
 Double-click **VibraIR.bat**. That is the whole of it.
@@ -177,6 +196,11 @@ straight stretch of it, extrapolates to the energy axis, and reports the
 gap — together with how far that number moves when the fitting window
 moves.
 
+Set **Show as** to *Tauc plot* to see it: the fitted stretch is marked and
+the extrapolation is drawn down to the energy axis, so the gap can be
+judged by eye and not just taken on trust. The view opens on the edge,
+and the toolbar zooms out to the whole curve.
+
 That last part is the point. Which stretch of a Tauc plot to fit is a
 judgement the user makes, and the answer follows it; the same weakness
 makes Tafel slopes in electrochemistry unreproducible. A gap that shifts
@@ -295,6 +319,12 @@ drives the window and is skipped without tkinter or a display.
 `test_real_files.py` checks measured spectra and is skipped until
 `VIBRAIR_REAL_FILES` points at some; the file says where to get them.
 
+Run them with a display if you can — on a machine with tkinter the window
+tests run too, and they are the ones that caught the x-axis label falling
+off the bottom of the figure at the default window size. `test_launchers.py`
+reads the `.bat` files, which cmd.exe can mangle in ways no Python test
+would ever see.
+
 ## Files
 
 | File | Holds |
@@ -302,7 +332,7 @@ drives the window and is skipped without tkinter or a display.
 | `spectrum_io.py` | File readers and the `Spectrum` object |
 | `prepare.py` | Axis conversion, baseline, smoothing, noise estimate |
 | `peaks.py` | Band finding, and what the search could see |
-| `plotting.py` | Figures and the band table |
+| `plotting.py` | Figures, the Tauc plot and the band table |
 | `rules_data.py` | The correlation table, combinations and absences |
 | `interpret.py` | The rule engine and the structured report |
 | `narrate.py` | The reading in prose |
