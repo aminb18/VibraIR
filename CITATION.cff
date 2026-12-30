@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+title: "VibraIR"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - given-names: Amin
+    family-names: Bagheri
+    email: mohamadaminbagheriiii@gmail.com
+    affiliation: "University of Tehran"
+repository-code: "https://github.com/aminb18/VibraIR"
+url: "https://github.com/aminb18/VibraIR"
+abstract: >-
+  A desktop application that reads an infrared spectrum and interprets
+  it, reporting how far the evidence actually reaches. It reads JCAMP-DX
+  and plain text files, converts between transmittance and absorbance,
+  corrects the baseline by asymmetric least squares, estimates the noise
+  from the data itself, and detects bands with their position, intensity,
+  width and shape. Each band is matched against a correlation table drawn
+  from the standard references, and every assignment is reported with its
+  alternatives rather than as a single answer. Functional groups are
+  confirmed only where a combination of bands supports them and no
+  required band is absent, so a conclusion is withheld when the spectrum
+  does not carry it. The reading is written out in plain prose alongside
+  the band table and the annotated figure. For UV-Vis it draws a Tauc
+  plot and extracts an optical band gap with a fit quality and a knee
+  test, declining to report a gap where the spectrum shows no absorption
+  edge.
+keywords:
+  - infrared spectroscopy
+  - FTIR
+  - ATR-IR
+  - spectrum interpretation
+  - functional group analysis
+  - band assignment
+  - baseline correction
+  - peak detection
+  - JCAMP-DX
+  - UV-Vis spectroscopy
+  - Tauc plot
+  - optical band gap
+  - materials characterization
+  - python
+license: GPL-3.0-or-later
+version: "2026.12.31"
+date-released: "2026-12-31"

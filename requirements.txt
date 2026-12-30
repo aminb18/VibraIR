@@ -1,0 +1,6 @@
+# Minimum versions the program is known to work with. Nothing here is
+# recent: the figure and toolbar code avoids the newer matplotlib
+# keywords so that an older install is not shut out.
+numpy>=1.17
+scipy>=1.4
+matplotlib>=3.1
