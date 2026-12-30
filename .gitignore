@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# PyInstaller output from "Build EXE.bat" - never commit these
+build/
+dist/
+*.spec
